@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Every execution that matches the filters{% endblock %}
+{% block content %}
+<div class="grid">
+  {{ table('executions', 'Execution explorer', cap='Server-side paging', params='size=50', hint='Click a column header to sort on the server (started, stopped, duration, id).') }}
+</div>
+{% endblock %}

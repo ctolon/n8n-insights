@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Inventory, performance and behaviour changes per workflow{% endblock %}
+{% block content %}
+<div class="grid">
+  {{ table('inventory', 'Workflow inventory and performance', cap='All workflows', page=25, hint='Workflows that did not run in the selected range are listed as well.') }}
+  {{ table('regressions', 'Change vs. previous period', cap='Regressions first', page=15, hint='Sorted by error-rate change, worst first; workflows with at least 5 executions.', controls='min_runs|At least|5:5 runs,20:20 runs,50:50 runs,100:100 runs') }}
+  {{ table('silent', 'Active workflows that went silent', cap='Missed cadence', empty='No active workflow has missed its cadence.', hint='Flagged when the silence exceeds 3× the workflow\'s own p95 interval between runs (manual runs excluded).', controls='lookback|Look back|30:30 days,60:60 days,90:90 days,180:180 days;all|Show|:Missed cadence only,1:Every active workflow') }}
+  {{ table('cleanup', 'Cleanup candidates', cap='Housekeeping', id='cleanup', page=15, empty='Nothing to clean up.', hint='Workflows that never run, credentials no workflow uses and switched-off nodes. Independent of the selected time range; “never ran” means no execution is retained.') }}
+</div>
+{% endblock %}

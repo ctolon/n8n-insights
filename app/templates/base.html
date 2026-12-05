@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · n8n Insights</title>
+  <script src="{{ base }}/static/js/theme.js?v={{ asset_v() }}"></script>
+  <link rel="stylesheet" href="{{ base }}/static/css/app.css?v={{ asset_v() }}">
+  <script defer src="{{ base }}/static/vendor/chart.umd.min.js?v={{ asset_v() }}"></script>
+  <script defer src="{{ base }}/static/js/app.js?v={{ asset_v() }}"></script>
+</head>
+{% from "_w.html" import icon %}
+{% set adv = [f.q, f.statuses, f.modes, f.tag_ids, f.folder_id, f.active, f.retry, f.min_ms is not none, f.max_ms is not none, f.grain != 'auto'] | select | list | length %}
+{% set ns = namespace(group='', label='') %}
+{% for group, items in nav %}{% for href, label, ico in items %}{% if (href == '/' and path == base + '/') or (href != '/' and path.startswith(base + href)) %}{% set ns.group = group %}{% set ns.label = label %}{% set ns.href = href %}{% endif %}{% endfor %}{% endfor %}
+<body data-base="{{ base }}" data-csrf="{{ csrf }}" data-n8n="{{ n8n_url }}"{% if opts %} data-modes="{{ opts.modes | join(',') }}"{% endif %}>
+<a class="skip" href="#main">Skip to content</a>
+<div class="scrim" data-nav-close></div>
+<div class="app">
+  <aside class="side" id="side">
+    <a class="brand" href="{{ base }}/" title="n8n Insights"><span class="logo">{{ icon('logo') }}</span><span class="brand-name">n8n Insights</span></a>
+    <nav aria-label="Main">
+      {% for group, items in nav %}
+      <div class="nav-group"><span>{{ group }}</span></div>
+      {% for href, label, ico in items %}
+      <a class="nav{% if href == ns.href %} on{% endif %}" href="{{ base }}{{ href }}" title="{{ label }}"{% if href == ns.href %} aria-current="page"{% endif %} data-keep>{{ icon(ico) }}<span>{{ label }}</span></a>
+      {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      <div class="source" title="{{ 'n8n Insights, reading the ETL replica' if replica else 'n8n Insights' }}"><i class="dot"></i><span class="src">{{ 'Insights · ETL replica' if replica else 'Insights' }}</span><span class="ver" title="n8n Insights {{ version }}">v{{ version }}</span></div>
+      {% if n8n_version %}<div class="source n8n" title="The version of the connected n8n, as n8n records it in its database"><i class="dot off"></i><span class="src">n8n</span><span class="ver">{{ n8n_version }}</span></div>{% endif %}
+    </div>
+  </aside>
+  <div class="col">
+    <header class="topbar">
+      <button class="icon-btn" type="button" data-nav-toggle title="Collapse or expand the sidebar" aria-label="Toggle sidebar" aria-controls="side">{{ icon('panel') }}</button>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {% if ns.group %}<span class="crumb-group">{{ ns.group }}</span><i>/</i>{% endif %}
+        {% if ns.label and ns.label != title %}<a href="{{ base }}{{ ns.href }}" data-keep>{{ ns.label }}</a><i>/</i>{% endif %}
+        <b>{{ self.heading() }}</b>
+      </nav>
+      <button class="search-btn" type="button" data-search-open title="Search workflows, projects, users and execution ids">{{ icon('search') }}<span>Search</span><kbd>Ctrl K</kbd></button>
+      <div class="top-meta">
+        <span class="refresh" data-refresh-box hidden>
+          <span class="upd" data-updated title="When the data on this page was last loaded"></span>
+          <select data-auto aria-label="Auto-refresh interval"><option value="0">Auto-refresh off</option><option value="30">Every 30 s</option><option value="60">Every minute</option><option value="300">Every 5 min</option></select>
+          <button class="icon-btn" type="button" data-refresh title="Refresh now" aria-label="Refresh now">{{ icon('sync') }}</button>
+        </span>
+        <span class="chip tz" title="Timestamps are shown in this time zone">{{ icon('clock') }}{{ tz }}</span>
+        {% if redaction %}<span class="chip ok" title="Sensitive values are masked on screen and in every export">{{ icon('shield') }}<span>Redacted</span></span>
+        {% else %}<span class="chip danger" title="Redaction is switched off in the configuration: values are shown and exported as stored">{{ icon('eye') }}<span>Not redacted</span></span>{% endif %}
+        <button class="icon-btn" type="button" data-theme-toggle title="Switch light / dark theme" aria-label="Switch light / dark theme">{{ icon('theme') }}</button>
+        <details class="menu" data-menu>
+          <summary title="{{ user.n or user.u }}"><span class="avatar" aria-hidden="true">{{ (user.n or user.u)[:1] | upper }}</span><span class="user-name">{{ user.n or user.u }}</span>{{ icon('chevron') }}</summary>
+          <div class="menu-panel">
+            <div class="menu-head"><b>{{ user.n or user.u }}</b>{% if user.m %}<small>{{ user.m }}</small>{% endif %}</div>
+            {% if user.u != 'anonymous' %}
+            <form method="post" action="{{ base }}/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="menu-item" type="submit">{{ icon('logout') }}Sign out</button></form>
+            {% endif %}
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="main" id="main">
+    <div class="head">
+      <h1>{% block heading %}{{ title }}{% endblock %}</h1>
+      <p class="sub">{% block sub %}{% endblock %}</p>
+    </div>
+    {% block filters %}{% if fs %}
+    {% set n_adv = ['status', 'mode', 'tag', 'q', 'folder', 'active', 'retry', 'min_ms', 'max_ms', 'grain'] | select('in', fs) | list | length %}
+    {% set inline_adv = n_adv <= 2 %}
+    {% set adv_fields %}
+        {% if 'status' in fs %}<label class="field"><span class="fl">Status</span>
+          <select name="status"><option value="">Any</option><option value="failed"{% if 'failed' in f.statuses %} selected{% endif %}>failed (error + crashed)</option>
+            {% for s in statuses %}<option value="{{ s }}"{% if s in f.statuses %} selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% if 'mode' in fs %}<label class="field"><span class="fl">Trigger</span>
+          <select name="mode"><option value="">Any</option>
+            {% for m in opts.modes %}<option value="{{ m }}"{% if m in f.modes %} selected{% endif %}>{{ m }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% if 'tag' in fs and opts.tags %}<label class="field"><span class="fl">Tag</span>
+          <select name="tag"><option value="">Any</option>
+            {% for t in opts.tags %}<option value="{{ t.id }}"{% if t.id in f.tag_ids %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% if 'q' in fs %}<label class="field"><span class="fl">Name contains</span><input type="search" name="q" value="{{ f.q }}" placeholder="part of a workflow name"></label>{% endif %}
+        {% if 'folder' in fs and opts.folders %}<label class="field" title="Includes sub-folders"><span class="fl">Folder</span>
+          <select name="folder"><option value="">Any</option>
+            {% for p in opts.folders %}<option value="{{ p.id }}"{% if p.id == f.folder_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% if 'active' in fs %}<label class="field"><span class="fl">State</span>
+          <select name="active"><option value="">Any</option><option value="1"{% if f.active == '1' %} selected{% endif %}>active only</option><option value="0"{% if f.active == '0' %} selected{% endif %}>inactive only</option></select>
+        </label>{% endif %}
+        {% if 'retry' in fs %}<label class="field"><span class="fl">Retries</span>
+          <select name="retry"><option value="">Include</option><option value="none"{% if f.retry == 'none' %} selected{% endif %}>first attempts only</option><option value="only"{% if f.retry == 'only' %} selected{% endif %}>retries only</option></select>
+        </label>{% endif %}
+        {% if 'min_ms' in fs %}<label class="field"><span class="fl">Min ms</span><input type="number" name="min_ms" min="0" value="{{ '%g' % f.min_ms if f.min_ms is not none }}"></label>{% endif %}
+        {% if 'max_ms' in fs %}<label class="field"><span class="fl">Max ms</span><input type="number" name="max_ms" min="0" value="{{ '%g' % f.max_ms if f.max_ms is not none }}"></label>{% endif %}
+        {% if 'grain' in fs %}<label class="field" title="How wide one bar or point of a time chart is"><span class="fl">Bucket</span>
+          <select name="grain">{% for g in ('auto', 'hour', 'day', 'week', 'month') %}<option value="{{ g }}"{% if f.grain == g %} selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+        </label>{% endif %}
+    {% endset %}
+    <form class="filters" method="get" action="{{ path }}" data-collapsed="1">
+      <div class="frow">
+        {% if 'range' in fs %}
+        <div class="seg" role="radiogroup" aria-label="Time range">
+          {% for p in presets %}<label><input type="radio" name="range" value="{{ p }}"{% if f.preset == p %} checked{% endif %}><span>{{ '1Y' if p == '365d' else p | upper }}</span></label>{% endfor %}
+          <label><input type="radio" name="range" value="custom"{% if f.preset == 'custom' %} checked{% endif %}><span>Custom</span></label>
+        </div>
+        <div class="field custom"><span class="fl">From</span><input type="datetime-local" name="from" value="{{ from_local }}" aria-label="From ({{ tz }})"><span class="dash">—</span><span class="fl">To</span><input type="datetime-local" name="to" value="{{ to_local }}" aria-label="To ({{ tz }})"></div>
+        {% endif %}
+        {% block wf_filter %}
+        {% if 'workflow' in fs %}<label class="field"><span class="fl">Workflow</span>
+          <select name="workflow" data-combo><option value="">All workflows</option>
+            {% for w in opts.workflows %}<option value="{{ w.id }}"{% if w.id in f.workflow_ids %} selected{% endif %}>{{ w.name }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% endblock %}
+        {% block scope_filters %}
+        {% if 'project' in fs and opts.projects %}<label class="field"><span class="fl">Project</span>
+          <select name="project" data-combo><option value="">All projects</option>
+            {% for p in opts.projects %}<option value="{{ p.id }}"{% if p.id == f.project_id %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% if 'owner' in fs and opts.owners %}<label class="field" title="Workflows in this person's personal space"><span class="fl">Owner</span>
+          <select name="owner" data-combo><option value="">Anyone</option>
+            {% for o in opts.owners %}<option value="{{ o.id }}"{% if o.id == f.owner_id %} selected{% endif %}>{{ o.name }}</option>{% endfor %}
+          </select>
+        </label>{% endif %}
+        {% endblock %}
+        {% if inline_adv %}{{ adv_fields }}{% endif %}
+        <div class="factions">
+          {% if n_adv and not inline_adv %}<button type="button" class="btn ghost" data-toggle aria-expanded="false">{{ icon('filter') }}Filters{% if adv %}<b class="count">{{ adv }}</b>{% endif %}</button>{% endif %}
+          <button class="btn primary" type="submit">Apply</button>
+          <a class="btn ghost" href="{{ path }}">Reset</a>
+        </div>
+      </div>
+      {% if n_adv and not inline_adv %}<div class="frow more">{{ adv_fields }}</div>{% endif %}
+      {% if filter_note %}<p class="fnote">{{ filter_note }}</p>{% endif %}
+      {% for k in ('fp', 'all') %}{% if args.get(k) %}<input type="hidden" name="{{ k }}" value="{{ args.get(k) }}">{% endif %}{% endfor %}
+    </form>
+    {% endif %}
+    <div class="active-filters" data-active-filters></div>
+    {% endblock %}
+    {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<dialog class="palette" data-palette aria-label="Search">
+  <div class="palette-in">{{ icon('search') }}<input type="text" inputmode="search" enterkeyhint="go" placeholder="Search workflows, projects, users or an execution id" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palette-out"><button class="palette-close" type="button" data-palette-close aria-label="Close search"><kbd>Esc</kbd></button></div>
+  <div class="palette-out" id="palette-out" role="listbox" aria-label="Results"></div>
+  <p class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> Move</span><span><kbd>Enter</kbd> Open</span><span class="palette-count" data-palette-count aria-live="polite"></span></p>
+</dialog>
+</body>
+</html>

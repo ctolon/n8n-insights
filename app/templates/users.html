@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Accounts, what they own and how active they are · roles and permissions are on <a href="{{ base }}/access" data-keep>Roles &amp; access</a>{% endblock %}
+{% block content %}
+<div class="grid">
+  {{ table('users', 'n8n users', cap='Accounts', page=20, hint='Executions are those of the workflows a user owns in the selected range. Flags: disabled accounts that still own active workflows, accounts idle for 90+ days, administrators without MFA. Passwords, MFA secrets and personal settings are never read.') }}
+</div>
+<div class="grid g12">
+  {{ chart('owner_stats', 'Executions by owner', 'hbar', 'label', 'total:Executions:s1', top=10, cap='Person or team', click='/workflows?owner={owner_id}') }}
+  {{ table('project_members', 'Team project members', cap='Access', page=15, empty='No team project has members.') }}
+</div>
+<div class="grid">
+  {{ table('editors', 'Who changed workflows', cap='Saved versions in range', page=10, cols='author,versions,workflows,last_saved,workflow_names', empty='No workflow version was saved in this range.') }}
+</div>
+{% endblock %}

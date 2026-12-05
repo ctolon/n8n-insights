@@ -1,0 +1,4 @@
+{"id":"realHttpFail0001","name":"Real: HTTP connection failure","active":false,"nodes":[
+{"parameters":{},"id":"31111111-1111-4111-8111-111111111111","name":"Manual Trigger","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0]},
+{"parameters":{"url":"http://127.0.0.1:9/customer?api_key=SUPERSECRETKEY123456","options":{}},"id":"32222222-2222-4222-8222-222222222222","name":"Query CRM","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[220,0]}],
+"connections":{"Manual Trigger":{"main":[[{"node":"Query CRM","type":"main","index":0}]]}},"settings":{"executionOrder":"v1"}}

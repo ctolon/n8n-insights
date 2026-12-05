@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Objectives, error budget, incidents and recovery time, and what is unusual right now{% endblock %}
+{% block content %}
+<div class="kpis k5" data-widget="kpis" data-src="reliability_kpis"></div>
+<h3 class="section">Service-level objective</h3>
+<div class="grid g12">
+  {{ chart('slo', 'Error budget used', 'hbar', 'workflow', 'budget_used:Budget used:critical', fmt='pct', top=10, cap='100% = objective broken', click='/workflows/{workflow_id}') }}
+  {{ table('slo', 'Objective by workflow', cap='Target ' ~ ('%g' % slo_target) ~ '%', page=10, cols='workflow,status,total,failed,success_rate,allowed,budget_used,budget_left', empty='No workflow has enough executions in this range.', hint='The error budget is the number of failures the target tolerates in the range. Failures recovered by a retry do not count. Workflows with fewer than 20 executions are left out. Set the target with NI_SLO_TARGET.') }}
+</div>
+<h3 class="section">Unusual in the last 24 hours</h3>
+<div class="grid">
+  {{ table('anomalies', 'Anomalies', cap='Vs. same weekday', id='anomalies', empty='Nothing unusual: every workflow is within its normal range.', hint='The 24 hours up to the end of the range against the same window in the four previous weeks: volume ×2 or ÷2, p95 duration ×2, or error rate up 10 points.') }}
+</div>
+<h3 class="section">Incidents and recovery</h3>
+<div class="grid g12">
+  {{ chart('recovery', 'Time in incident', 'hbar', 'workflow', 'downtime_ms:Time in incident:critical', fmt='ms', top=10, cap='By workflow', click='/workflows/{workflow_id}') }}
+  {{ table('recovery', 'Recovery time by workflow', cap='MTTR', page=10, empty='No incident in this range.') }}
+</div>
+<div class="grid">
+  {{ table('incidents', 'Incident history', cap='Newest first', page=15, empty='No incident in this range.', hint='An incident is a run of three or more consecutive failures of one workflow; it ends with the next success.') }}
+</div>
+<h3 class="section">Retries</h3>
+<div class="grid g2">
+  {{ chart('reliability', 'Raw vs. effective error rate', 'line', 'bucket', 'error_rate:Raw:critical,eff_error_rate:Effective:s1', fmt='pct', cap='After retries', click='bucket:failed', hint='A failure that a retry recovered does not count as an outage in the effective rate.', controls='mode|Trigger|@modes') }}
+  {{ chart('reliability', 'Retries and recoveries', 'bar', 'bucket', 'retries:Retry attempts:s1,recovered:Recovered:s3', cap='Per bucket', click='bucket', controls='mode|Trigger|@modes') }}
+</div>
+{% endblock %}

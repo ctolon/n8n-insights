@@ -1,0 +1,4 @@
+{"id":"realStopError001","name":"Real: business rule failure","active":false,"nodes":[
+{"parameters":{},"id":"41111111-1111-4111-8111-111111111111","name":"Manual Trigger","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0]},
+{"parameters":{"errorMessage":"Customer record not found: ayse.yilmaz@example.com tel +90 532 123 45 67 token=abc123secretXYZ"},"id":"42222222-2222-4222-8222-222222222222","name":"Stop and Error","type":"n8n-nodes-base.stopAndError","typeVersion":1,"position":[220,0]}],
+"connections":{"Manual Trigger":{"main":[[{"node":"Stop and Error","type":"main","index":0}]]}},"settings":{"executionOrder":"v1"}}

@@ -1,0 +1,41 @@
+{% set ICONS = {
+  'overview': 'M3 3h7v9H3z M14 3h7v5h-7z M14 12h7v9h-7z M3 16h7v5H3z',
+  'workflows': 'M6 3v12 M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 9a9 9 0 0 1-9 9',
+  'executions': 'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
+  'errors': 'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01',
+  'insights': 'M22 7l-8.5 8.5-5-5L2 17 M16 7h6v6',
+  'dependencies': 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+  'storage': 'M12 8c5 0 9-1.3 9-3s-4-3-9-3-9 1.3-9 3 4 3 9 3z M21 12c0 1.7-4 3-9 3s-9-1.3-9-3 M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5',
+  'reliability': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4',
+  'projects': 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  'users': 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
+  'access': 'M15 7a2 2 0 0 1 2 2 M21 9a6 6 0 0 1-7.7 5.7L11 17H9v2H7v2H3v-4l6.3-6.3A6 6 0 1 1 21 9z',
+  'resources': 'M12 2 2 7l10 5 10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',
+  'agents': 'M12 8V4H8 M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M2 14h2 M20 14h2 M15 13v2 M9 13v2',
+  'license': 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 13.5 7 22l5-3 5 3-1.5-8.5',
+  'reports': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8 M8 9h2',
+  'download': 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
+  'system': 'M2 4h20v7H2z M2 13h20v7H2z M6 7.5h.01 M6 16.5h.01',
+  'logout': 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9',
+  'shield': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  'eye': 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  'theme': 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+  'filter': 'M22 3H2l8 9.5V19l4 2v-8.5z',
+  'external': 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6 M15 3h6v6 M10 14 21 3',
+  'sync': 'M21 2v6h-6 M3 12a9 9 0 0 1 15-6.7L21 8 M3 22v-6h6 M21 12a9 9 0 0 1-15 6.7L3 16',
+  'menu': 'M3 6h18 M3 12h18 M3 18h18',
+  'panel': 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 3v18',
+  'chevron': 'M6 9l6 6 6-6',
+  'search': 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3',
+  'clock': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2',
+  'logo': 'M5 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M19 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M19 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M7.5 12.5h4a3 3 0 0 0 3-3V8.5a3 3 0 0 1 2-2.8 M11.5 12.5a3 3 0 0 1 3 3v.5a3 3 0 0 0 2 2.6',
+} %}
+{% macro icon(name) -%}
+<svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ ICONS[name] }}"/></svg>
+{%- endmacro %}
+{% macro chart(src, title, kind, x, series, fmt='int', params='', short=False, top='', hint='', cap='', sort='', id='', click='', prev='', markers=False, palette='', controls='') -%}
+<section class="card"{% if id %} id="{{ id }}"{% endif %} data-widget="chart"{% if sort %} data-sort="{{ sort }}"{% endif %} data-src="{{ src }}" data-title="{{ title }}" data-cap="{{ cap }}" data-kind="{{ kind }}" data-x="{{ x }}" data-series="{{ series }}" data-fmt="{{ fmt }}" data-params="{{ params }}"{% if short %} data-short="1"{% endif %}{% if top %} data-top="{{ top }}"{% endif %}{% if click %} data-click="{{ click }}"{% endif %}{% if prev %} data-prev="{{ prev }}"{% endif %}{% if markers %} data-markers="1"{% endif %}{% if palette %} data-palette="{{ palette }}"{% endif %}{% if controls %} data-controls="{{ controls }}"{% endif %}><header></header>{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}</section>
+{%- endmacro %}
+{% macro table(src, title='', params='', cols='', page=25, empty='', hint='', cap='', id='', controls='') -%}
+<section class="card"{% if id %} id="{{ id }}"{% endif %} data-widget="table" data-src="{{ src }}" data-title="{{ title }}" data-cap="{{ cap }}" data-params="{{ params }}" data-cols="{{ cols }}" data-page-size="{{ page }}" data-empty="{{ empty }}"{% if controls %} data-controls="{{ controls }}"{% endif %}><header></header>{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}</section>
+{%- endmacro %}

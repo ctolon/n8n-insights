@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_w.html" import icon %}
+{% block sub %}Every analysis in one file, for the filters set here{% endblock %}
+{% block content %}
+<form class="card report" method="get" action="{{ base }}/report">
+  <header><h2>Full report</h2><div class="tools"><span class="cap">One file</span></div></header>
+  <p class="hint">Pick the sections and a format. The report uses the filters above and holds exactly what the pages show, masked the same way. With nothing ticked, the standard sections are used.</p>
+  {% for k, v in request.query_params.multi_items() if k not in ('s', 'fmt') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <div class="report-sections">
+    {% for key, title, tables in catalog %}
+    <label class="check"><input type="checkbox" name="s" value="{{ key }}"{% if key in default_sections %} checked{% endif %}><span><b>{{ title }}</b><small>{{ tables | length }} {{ 'table' if tables | length == 1 else 'tables' }}{% if key not in default_sections %} · large{% endif %}</small></span></label>
+    {% endfor %}
+  </div>
+  <div class="report-actions">
+    <button class="btn primary" type="submit" name="fmt" value="xlsx">{{ icon('download') }}Excel</button>
+    <button class="btn" type="submit" name="fmt" value="pdf">{{ icon('download') }}PDF</button>
+    <button class="btn" type="submit" name="fmt" value="html">{{ icon('download') }}HTML</button>
+    <button class="btn" type="submit" name="fmt" value="csv">{{ icon('download') }}CSV (zip)</button>
+  </div>
+  <p class="note">Excel: one sheet per table and a summary sheet. CSV: a zip archive with one file per table. PDF and HTML: one document with the charts of each table and at most {{ report_max_rows }} rows per table; Excel and CSV hold the full tables, without charts. A report runs every query once, so a long range can take a while.</p>
+</form>
+
+<section class="card">
+  <header><h2>Single tables</h2><div class="tools"><span class="cap">Same filters</span></div></header>
+  <div class="report-table">
+    <table class="catalog" data-paged>
+      <thead><tr><th>Section</th><th>Table</th><th>Dataset</th><th>Export</th></tr></thead>
+      <tbody>
+        {% for key, title, tables in catalog %}{% for name, label in tables %}
+        <tr><td>{{ title }}</td><td>{{ label }}</td><td><code>{{ name }}</code></td>
+          <td class="nowrap">{% for fmt, text in (('csv', 'CSV'), ('xlsx', 'Excel'), ('pdf', 'PDF')) %}<a class="pill" href="{{ base }}/export/{{ name }}/{{ fmt }}{{ '?' ~ qs if qs }}">{{ text }}</a>{% endfor %}</td></tr>
+        {% endfor %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <header><h2>Data API</h2><div class="tools"><span class="cap">{{ 'On' if api_enabled else 'Off' }}</span></div></header>
+  {% if api_enabled %}
+  <p class="hint">Scripts and integrations read the same data with a bearer token: every dataset as JSON, CSV, Excel or PDF, and this report. Filters are the query parameters of the pages.</p>
+  <dl class="facts">
+    <dt>List</dt><dd><code>GET {{ base }}/api/v1/datasets</code></dd>
+    <dt>One dataset</dt><dd><code>GET {{ base }}/api/v1/datasets/attention?range=24h</code></dd>
+    <dt>As a file</dt><dd><code>GET {{ base }}/api/v1/datasets/error_groups?range=7d&amp;format=csv</code></dd>
+    <dt>Report</dt><dd><code>GET {{ base }}/api/v1/report?fmt=pdf&amp;range=7d&amp;s=overview&amp;s=errors</code></dd>
+    <dt>Header</dt><dd><code>Authorization: Bearer &lt;token&gt;</code></dd>
+  </dl>
+  {% else %}
+  <p class="hint">Off. Set <code>api_enabled</code> and add a token to <code>api_tokens</code> to let scripts read every dataset and this report over <code>/api/v1</code> — for scheduled mails, chat alerts or your own tooling. See docs/api.md.</p>
+  {% endif %}
+</section>
+{% endblock %}

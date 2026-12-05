@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}n8n AI agents: runs, failures, tokens and cost for the selected range, and what each agent depends on{% endblock %}
+{% block content %}
+<div class="kpis" data-widget="kpis" data-src="agent_kpis"></div>
+<div class="grid g21">
+  {{ chart('agent_timeline', 'Agent runs', 'stacked', 'bucket', 'success:Succeeded:good,failed:Failed:critical,other:Other:neutral', cap='Runs per bucket', controls='agent|Agent|@ds:agents:agent_id:name') }}
+  {{ chart('agents', 'Busiest agents', 'hbar', 'name', 'runs:Runs:s1', top=8, cap='By runs') }}
+</div>
+<div class="grid g2">
+  {{ chart('agent_timeline', 'Tokens', 'bar', 'bucket', 'tokens:Tokens:s1', cap='Per bucket', controls='agent|Agent|@ds:agents:agent_id:name') }}
+  {{ chart('agent_timeline', 'Cost', 'bar', 'bucket', 'cost:Cost:s2', fmt='num', cap='Per bucket, as n8n recorded it', controls='agent|Agent|@ds:agents:agent_id:name') }}
+</div>
+<div class="grid">
+  {{ table('agents', 'Agents', cap='Inventory and runs in range', page=10, hint='State, dependencies and run counters. An agent\'s definition (prompt, tools), its messages and its error texts are never read.', empty='No agent is defined.') }}
+</div>
+<div class="grid g21">
+  {{ table('agent_models', 'Runs by model', cap='Tokens and cost', page=10, empty='No agent ran in this range.', controls='agent|Agent|@ds:agents:agent_id:name') }}
+  {{ chart('agent_status', 'Runs by state', 'donut', 'status', 'runs:Runs:s1', cap='Share of runs', palette='state', controls='agent|Agent|@ds:agents:agent_id:name') }}
+</div>
+{% endblock %}

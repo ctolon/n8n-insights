@@ -1,0 +1,10 @@
+.env
+config/config.json
+config/secrets.json
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.claude/settings.local.json

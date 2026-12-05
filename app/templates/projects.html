@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Volume, failures and reliability broken down by project and by who owns the workflows{% endblock %}
+{% block content %}
+<div class="grid">
+  {{ chart('project_timeline', 'Executions by project', 'stacked', 'bucket', 'auto', cap='Largest projects', click='bucket', controls='metric|Show|:All executions,failed:Failed only') }}
+</div>
+<div class="grid g2">
+  {{ chart('project_stats', 'Executions by project', 'hbar', 'project', 'total:Executions:s1', top=10, cap='By runs', click='/workflows?project={project_id}') }}
+  {{ chart('project_stats', 'Failures by project', 'hbar', 'project', 'failed:Failures:critical', top=10, sort='failed', cap='By failures', click='/errors?project={project_id}') }}
+</div>
+<div class="grid">
+  {{ table('project_stats', 'Projects', cap='Health per project', page=15, hint='Personal projects are told apart by their owner. The error budget uses the instance target (NI_SLO_TARGET); failures recovered by a retry do not count.') }}
+</div>
+<h3 class="section">Owners</h3>
+<div class="grid g12">
+  {{ chart('owner_stats', 'Executions by owner', 'hbar', 'label', 'total:Executions:s1', top=10, cap='Person or team', click='/workflows?owner={owner_id}') }}
+  {{ table('owner_stats', 'Workflow owners', cap='Who is responsible', page=10, cols='owner,project,kind,risk,workflows,active,total,share,failed,error_rate,last_run', hint='A workflow in a personal project belongs to that person; a workflow in a team project belongs to the team. n8n does not record who started an execution.') }}
+</div>
+<h3 class="section">Changes</h3>
+<div class="grid g12">
+  {{ chart('editors', 'Versions saved', 'hbar', 'label', 'versions:Versions saved:s1', top=10, cap='By author') }}
+  {{ table('editors', 'Who changed workflows', cap='Saved versions in range', page=10, cols='author,versions,workflows,last_saved,workflow_names', empty='No workflow version was saved in this range.') }}
+</div>
+{% endblock %}

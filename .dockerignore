@@ -1,0 +1,6 @@
+# The image needs pyproject.toml and app/ only; nothing else is sent to the build.
+*
+!pyproject.toml
+!app
+app/**/__pycache__
+**/*.pyc

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% set wf = wf_required %}
+{% set P = 'workflow=' ~ wf.id %}
+{% block heading %}{{ wf.name }}{% endblock %}
+{% block sub %}<a href="{{ base }}/workflows" data-keep>Workflows</a> / <span class="mono">{{ wf.id }}</span>{% endblock %}
+{% block wf_filter %}{% endblock %}
+{% block content %}
+<section class="card facts-card">
+  <dl class="facts cols">
+    <div><dt>State</dt><dd><span class="st {{ 'success' if wf.active else 'off' }}">{{ 'Active' if wf.active else 'Inactive' }}</span>{% if wf.archived %} · archived{% endif %}</dd></div>
+    {% if wf.owner %}<div><dt>Owner</dt><dd>{% if wf.owner_id %}<a href="{{ base }}/users/{{ wf.owner_id }}" data-keep>{{ wf.owner }}</a>{% else %}{{ wf.owner }}{% endif %}</dd></div>{% endif %}
+    <div><dt>Project / folder</dt><dd>{% if wf.project_id %}<a href="{{ base }}/projects/{{ wf.project_id }}" data-keep>{{ wf.project }}</a>{% else %}{{ wf.project or '—' }}{% endif %}{% if wf.folder %} / {{ wf.folder }}{% endif %}</dd></div>
+    <div><dt>Tags</dt><dd>{% for t in wf.tags %}<span class="pill">{{ t }}</span>{% else %}—{% endfor %}</dd></div>
+    <div><dt>Triggers</dt><dd>{% for t in wf.triggers %}<span class="pill">{{ t }}</span>{% else %}—{% endfor %}</dd></div>
+    <div><dt>Nodes</dt><dd>{{ wf.nodes }}</dd></div>
+    <div><dt>Created</dt><dd>{{ wf.created }}</dd></div>
+    <div><dt>Updated</dt><dd>{{ wf.updated }}</dd></div>
+    {% if n8n_url %}<div><dt>n8n</dt><dd><a href="{{ n8n_url }}/workflow/{{ wf.id }}" rel="noopener noreferrer" target="_blank">Open in n8n {{ icon('external') }}</a></dd></div>{% endif %}
+  </dl>
+</section>
+<div class="kpis" data-widget="kpis" data-src="kpis" data-spark="timeline" data-params="{{ P }}"></div>
+<div class="grid g2">
+  {{ chart('timeline', 'Execution timeline', 'stacked', 'bucket', 'success:Successful:good,failed:Failed:critical,other:Other:neutral', params=P, cap='Runs per bucket', click='bucket', markers=True, controls='mode|Trigger|@modes') }}
+  {{ chart('timeline', 'Execution duration', 'line', 'bucket', 'p50_ms:p50:s1,p95_ms:p95:s2', fmt='ms', params=P, cap='Percentiles', click='bucket', markers=True, controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid g2">
+  {{ chart('duration_hist', 'Duration distribution', 'stacked', 'bucket', 'ok:Not failed:s1,failed:Failed:critical', params=P, cap='Runs per band', controls='mode|Trigger|@modes') }}
+  <section class="card" data-widget="heatmap" data-src="heatmap" data-params="{{ P }}" data-title="Activity by weekday and hour" data-cap="Runs" data-controls="status|Runs|:All runs,failed:Failed only,success:Successful only;mode|Trigger|@modes"><header></header></section>
+</div>
+<div class="grid">
+  {{ table('error_groups', 'Error groups', cap='By fingerprint', params=P, cols='fingerprint,category,message,node_type,count,share,recovered,first_seen,last_seen,nodes,sample_id', empty='No failures in this range.') }}
+  {{ table('incidents', 'Incidents', cap='Consecutive failures', params=P, cols='status,began,failures,duration_ms,last_failure,recovered_at', page=10, empty='No incident in this range.', hint='A run of three or more consecutive failures; it ends with the next success.') }}
+  {{ table('node_perf', 'Node timings', cap='Sampled', params=P, cols='node,type,executions,avg_ms,p95_ms,max_ms,time_share,failed,error_rate', page=15, empty='No stored execution data to read node timings from.') }}
+  {{ table('deploys', 'Error rate by version', cap='Deploy impact', params=P ~ '&all=1', cols='version,saved_at,author,first_run,last_run,total,failed,error_rate,prev_error_rate,delta,p95_ms') }}
+  {{ table('executions', 'Executions', cap='Newest first', params=P ~ '&size=15', cols='id,status,mode,started_at,duration_ms,queue_ms,retry_of,version', controls='status|Status|@statuses;mode|Trigger|@modes') }}
+  {{ table('workflow_nodes', 'Nodes', cap='Structure only', params='id=' ~ wf.id, page=20, hint='Only the name, type and credential name are read; node parameters are never shown.') }}
+</div>
+{% endblock %}

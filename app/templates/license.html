@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Production executions in the current period{% if quota %} against a limit of {{ '{:,}'.format(quota) }} per {{ period }} · {{ source|lower }}{% else %} — no limit is set in n8n or in the configuration{% endif %}{% endblock %}
+{% block filters %}{% endblock %}
+{% block content %}
+<div class="kpis" data-widget="kpis" data-src="license_kpis"></div>
+<div class="grid">
+  {{ table('license_limits', 'Limits and usage', cap='Instance and projects', empty='No execution limit is set in n8n or in the configuration.') }}
+</div>
+<div class="grid g21">
+  {{ chart('license_daily', 'Usage in this period', 'line', 'bucket', 'cumulative:Used so far:s1,projected:Projected:s2', prev='pace:Even pace to the quota', cap='Cumulative', hint='Above the dashed line means the quota will run out before the period ends.') }}
+  {{ chart('license_daily', 'Per day', 'stacked', 'bucket', 'counted:Counted:s1,excluded:Not counted:neutral', cap='Executions') }}
+</div>
+<div class="grid g2">
+  {{ chart('license_projects', 'Consumption by project', 'hbar', 'project', 'counted:Counted executions:s1', top=10, cap='This period', click='/workflows?project={project_id}') }}
+  {{ chart('license_workflows', 'Top consuming workflows', 'hbar', 'workflow', 'counted:Counted executions:s1', top=10, cap='This period', click='/workflows/{workflow_id}') }}
+</div>
+<div class="grid">
+  {{ table('license_workflows', 'Consumption by workflow', cap='This period', page=15) }}
+  {{ table('license_projects', 'Consumption by project', cap='This period', page=10) }}
+</div>
+<div class="grid g12">
+  {{ table('license_modes', 'What counts', cap='By execution mode') }}
+  {{ table('license_periods', 'Previous periods', cap='History', cols='period,state,counted,excluded,quota,used_pct,over') }}
+</div>
+<div class="grid">
+  {{ table('license_limit_changes', 'Limit changes', cap='n8n audit trail', page=10, empty='No limit has been changed in n8n.') }}
+</div>
+{% endblock %}

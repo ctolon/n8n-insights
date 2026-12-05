@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}What is affected when a credential or a node type breaks{% endblock %}
+{% block filters %}{% endblock %}
+{% block content %}
+<div class="grid g2">
+  {{ chart('credential_usage', 'Most shared credentials', 'hbar', 'name', 'workflows:Workflows:s1', top=10, cap='By workflows') }}
+  {{ chart('node_usage', 'Most used node types', 'hbar', 'node_type', 'workflows:Workflows:s1', top=10, cap='By workflows') }}
+</div>
+<div class="grid">
+  {{ table('credential_usage', 'Credential blast radius', cap='Names only', page=20, hint='Only the name and type of a credential are read; its contents (credentials_entity.data) are never queried.') }}
+  {{ table('node_usage', 'Node type usage', cap='Across workflows', page=20) }}
+</div>
+{% endblock %}

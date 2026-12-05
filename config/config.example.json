@@ -1,0 +1,37 @@
+{
+  "_comment": "Non-secret settings. Copy to config/config.json. Every key is documented in docs/configuration.md.",
+
+  "timezone": "UTC",
+  "n8n_base_url": "https://n8n.example.com",
+  "cookie_secure": true,
+  "root_path": "",
+  "log_level": "INFO",
+
+  "auth_mode": "ldap",
+  "ldap_url": "ldaps://ldap.example.com:636",
+  "ldap_bind_dn": "cn=svc-n8n-insights,ou=service,dc=example,dc=com",
+  "ldap_user_base": "ou=people,dc=example,dc=com",
+  "ldap_user_filter": "(uid={username})",
+  "ldap_attr_username": "uid",
+  "ldap_allowed_users": ["jdoe", "asmith"],
+
+  "redaction_enabled": true,
+  "redact_workflow_names": false,
+  "redact_persons": false,
+  "redact_extra_keys": [],
+  "redact_extra_patterns": [],
+
+  "slo_target": 99.0,
+
+  "license_executions": 0,
+  "license_period": "month",
+  "license_period_start": "",
+  "license_excluded_modes": ["manual", "integrated", "internal", "error", "chat", "agent"],
+
+  "api_enabled": false,
+  "show_sql": false,
+
+  "analytics_source": "direct",
+  "etl_enabled": false,
+  "etl_interval_minutes": 5
+}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Where the time goes, capacity, AI usage, deploy impact and silent workflows{% endblock %}
+{% block content %}
+<h3 class="section">Time saved</h3>
+<div class="kpis" data-widget="kpis" data-src="time_saved_kpis"></div>
+<div class="grid g21">
+  {{ chart('time_saved_timeline', 'Time saved', 'bar', 'bucket', 'saved_h:Hours saved:good', fmt='num', cap='Hours per bucket', hint='Set the minutes a run saves in the settings of a workflow in n8n; only successful production runs count.') }}
+  {{ chart('time_saved', 'Workflows that save most', 'hbar', 'workflow', 'saved_h:Hours saved:good', fmt='num', top=10, sort='saved_h', cap='By hours', click='/workflows/{workflow_id}') }}
+</div>
+<div class="grid">{{ table('time_saved', 'Time saved by workflow', cap='What the automation is worth', page=15, hint='“Not set” means nobody has said what a run of this workflow saves, so it counts as nothing. “Dynamic” workflows measure it per run with Time Saved nodes.') }}</div>
+<h3 class="section">Long-term totals</h3>
+<div class="grid g12">
+  {{ table('insights_history', 'What n8n remembers', cap='Production executions', page=15, hint='n8n keeps these totals after it prunes the executions themselves. Where a range reaches back past the stored executions, the Overview takes its counts from here.') }}
+  {{ chart('insights_history', 'Production executions over the long run', 'stacked', 'bucket', 'success:Successful:good,failed:Failed:critical', cap='From n8n\'s insights totals') }}
+</div>
+<h3 class="section">Node bottlenecks</h3>
+<div class="grid g2">
+  {{ chart('node_perf', 'Slowest nodes', 'hbar', 'label', 'p95_ms:p95 per execution:s2', fmt='ms', top=10, cap='By p95', click='/workflows/{workflow_id}') }}
+  {{ chart('node_perf', 'Nodes that fail most', 'hbar', 'label', 'failed:Sampled executions it failed in:critical', top=10, sort='failed', cap='By failures', click='/workflows/{workflow_id}') }}
+</div>
+<div class="grid">{{ table('node_perf', 'Node timings and failures', cap='Sampled', cols='node,type,workflow,executions,avg_ms,p95_ms,max_ms,time_share,failed,error_rate', page=15, empty='No stored execution data to read node timings from.', hint='The share shows how much of its workflow\'s node time a node uses: the place to optimise first.') }}</div>
+<h3 class="section">AI token usage</h3>
+<div class="grid g21">
+  {{ table('ai_usage', 'Tokens by model node', cap='Sampled', cols='node,type,workflow,calls,prompt,completion,tokens,per_execution,estimate', empty='No AI model node ran in the sampled executions.', hint='Token counters as n8n recorded them. Prompts and completions are never read.') }}
+  {{ chart('ai_usage', 'Estimated tokens in range', 'hbar', 'label', 'estimate:Estimated tokens:s1', top=8, sort='estimate', cap='By workflow node', click='/workflows/{workflow_id}') }}
+</div>
+<h3 class="section">Queue and capacity</h3>
+<div class="grid g2">
+  {{ chart('queue_lag', 'Queue lag', 'line', 'bucket', 'p50_ms:p50:s1,p95_ms:p95:s2,p99_ms:p99:s3', fmt='ms', cap='Created → started', click='bucket', hint='How long executions wait before they start; an early sign of a capacity bottleneck.') }}
+  {{ chart('concurrency', 'Concurrent executions', 'bar', 'bucket', 'peak:Peak concurrency:s1', cap='Peak per bucket', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid">{{ table('queue_lag_by_mode', 'Queue lag by trigger', cap='Created → started') }}</div>
+<h3 class="section">Change and versions</h3>
+<div class="grid">
+  {{ table('deploys', 'Error rate by version', cap='Deploy impact', hint='Workflows that ran more than one version in the range; the change is relative to the previous version.', empty='No workflow ran more than one version in this range.') }}
+  {{ table('regressions', 'Regressions and improvements', cap='Vs. previous period', id='regressions', controls='min_runs|At least|5:5 runs,20:20 runs,50:50 runs,100:100 runs') }}
+</div>
+<h3 class="section">Silent workflows and metadata</h3>
+<div class="grid">
+  {{ table('silent', 'Active workflows that went silent', cap='Missed cadence', empty='No active workflow has missed its cadence.', controls='lookback|Look back|30:30 days,60:60 days,90:90 days,180:180 days;all|Show|:Missed cadence only,1:Every active workflow') }}
+  {{ table('exec_metadata', 'Execution metadata keys', cap='Custom data', empty='No metadata was recorded in this range.') }}
+</div>
+{% endblock %}

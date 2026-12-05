@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Data source, schema capabilities, privacy and sync status{% endblock %}
+{% block filters %}{% endblock %}
+{% block content %}
+<div class="grid">
+  {% if etl %}<section class="card"><header><h2>ETL replica</h2><div class="tools"><span class="cap">Manual sync</span></div></header><p class="hint">Copies new executions from n8n into the replica. Runs on its own schedule as well.</p><button type="button" class="btn" data-etl-sync>{{ icon('sync') }}Sync now</button><p class="note" data-etl-out></p></section>{% endif %}
+  {{ table('system', 'System status', cap='Configuration', page=60) }}
+</div>
+{% endblock %}

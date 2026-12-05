@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% set ex = ex_required %}
+{% block heading %}Execution #{{ ex.id }}{% endblock %}
+{% block sub %}<a href="{{ base }}/executions" data-keep>Executions</a> / <a href="{{ base }}/workflows/{{ ex.workflowId }}" data-keep>{{ ex.workflow }}</a>{% endblock %}
+{% block filters %}{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <section class="card">
+    <header><h2>Summary</h2><div class="tools"><span class="st {{ ex.status }}">{{ ex.status }}</span></div></header>
+    <dl class="facts">
+      <dt>Trigger</dt><dd>{{ ex.mode }}</dd>
+      <dt>Created</dt><dd>{{ ex.createdAt or '—' }}</dd>
+      <dt>Started</dt><dd>{{ ex.startedAt or '—' }}</dd>
+      <dt>Stopped</dt><dd>{{ ex.stoppedAt or '—' }}</dd>
+      <dt>Duration</dt><dd>{{ ex.duration_ms|ms or '—' }}</dd>
+      <dt>Queue wait</dt><dd>{{ ex.queue_ms|ms or '—' }}</dd>
+      {% if ex.retryOf %}<dt>Retry of</dt><dd><a href="{{ base }}/executions/{{ ex.retryOf }}">#{{ ex.retryOf }}</a></dd>{% endif %}
+      {% if ex.retrySuccessId %}<dt>Successful retry</dt><dd><a href="{{ base }}/executions/{{ ex.retrySuccessId }}">#{{ ex.retrySuccessId }}</a></dd>{% endif %}
+      {% if ex.workflowVersionId %}<dt>Workflow version</dt><dd class="mono">{{ ex.workflowVersionId }}</dd>{% endif %}
+      {% if ex.jsonSizeBytes is not none %}<dt>Data size</dt><dd>{{ ex.jsonSizeBytes|bytes }}{% if ex.binaryDataSizeBytes %} + {{ ex.binaryDataSizeBytes|bytes }} binary{% endif %}{% if ex.storedAt %} ({{ ex.storedAt }}){% endif %}</dd>{% endif %}
+      {% if n8n_url %}<dt>n8n</dt><dd><a href="{{ n8n_url }}/workflow/{{ ex.workflowId }}/executions/{{ ex.id }}" rel="noopener noreferrer" target="_blank">Open in n8n {{ icon('external') }}</a></dd>{% endif %}
+    </dl>
+  </section>
+  <section class="card">
+    <header><h2>Error</h2>{% if ex.error %}<div class="tools"><span class="pill">{{ ex.error.category }}</span></div>{% endif %}</header>
+    {% if ex.error %}
+    <div class="errbox">
+      <strong>{{ ex.error.message or '(no message)' }}</strong>
+      {% if ex.error.description %}<p>{{ ex.error.description }}</p>{% endif %}
+    </div>
+    <dl class="facts">
+      <dt>Node</dt><dd>{{ ex.error.node or '—' }}{% if ex.error.node_type %} <span class="pill">{{ ex.error.node_type }}</span>{% endif %}</dd>
+      {% if ex.error.name %}<dt>Error class</dt><dd>{{ ex.error.name }}</dd>{% endif %}
+      {% if ex.error.http_code %}<dt>HTTP</dt><dd>{{ ex.error.http_code }}</dd>{% endif %}
+      <dt>Fingerprint</dt><dd><a class="mono" href="{{ base }}/errors?fp={{ ex.error.fingerprint }}&range=30d">{{ ex.error.fingerprint }}</a></dd>
+    </dl>
+    {% if ex.error.stack %}<details><summary>Stack trace</summary><pre>{{ ex.error.stack }}</pre></details>{% endif %}
+    {% elif not ex.has_payload %}<p class="empty">The execution data is not in the database (pruned, stored externally, or above the size limit).</p>
+    {% else %}<p class="empty">This execution has no error record.</p>{% endif %}
+    {% if ex.metadata %}<h3 class="section">Metadata</h3><dl class="facts">{% for m in ex.metadata %}<dt>{{ m.key }}</dt><dd>{{ m.value }}</dd>{% endfor %}</dl>{% endif %}
+  </section>
+</div>
+<div class="grid">
+  {{ chart('execution_trace', 'Node durations', 'hbar', 'node', 'duration_ms:Duration:s1', fmt='ms', params='id=' ~ ex.id, top=30, cap='Per node') }}
+  {{ table('execution_trace', 'Execution trace', cap='Run order', params='id=' ~ ex.id, page=50, empty='No trace data.', hint='Item contents are never shown; only order, duration, status and item counts are read.') }}
+</div>
+{% endblock %}

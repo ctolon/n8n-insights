@@ -1,0 +1,15 @@
+{
+  "_comment": "Dev-only settings for the throwaway verification stack (devstack/up.sh).",
+  "timezone": "Europe/Istanbul",
+  "n8n_base_url": "http://localhost:55678",
+  "auth_mode": "ldap",
+  "ldap_url": "ldap://127.0.0.1:53893",
+  "ldap_bind_dn": "cn=svc-n8n-insights,ou=svcaccts,ou=users,dc=example,dc=test",
+  "ldap_user_base": "dc=example,dc=test",
+  "ldap_user_filter": "(cn={username})",
+  "ldap_required_group": "ou=n8n-viewers,ou=groups,dc=example,dc=test",
+  "ldap_attr_username": "uid",
+  "ldap_allowed_users": ["ayse", "mehmet", "outsider"],
+  "show_sql": true,
+  "license_executions": 30000
+}

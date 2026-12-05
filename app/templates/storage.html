@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Where the database size comes from and where it is heading{% endblock %}
+{% block content %}
+<div class="grid g2">
+  {{ chart('storage_growth', 'New execution data', 'bar', 'bucket', 'bytes:New data:s1', fmt='bytes', cap='Per bucket') }}
+  {{ chart('storage_workflows', 'Workflows filling the storage', 'hbar', 'workflow', 'bytes:Execution data:s1', fmt='bytes', top=10, cap='Top 10') }}
+</div>
+<div class="grid">
+  {{ table('storage_workflows', 'Execution data by workflow', cap='In range', page=15) }}
+  {{ table('storage_tables', 'Table sizes', cap='Whole database · ignores filters', page=25) }}
+</div>
+{% endblock %}

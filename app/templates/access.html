@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}n8n's roles and scopes, who holds them, and what each account and project can reach{% endblock %}
+{% block filters %}{% endblock %}
+{% block content %}
+<div class="grid g12">
+  {{ chart('instance_roles', 'Accounts by instance role', 'stacked', 'role', 'active:Active:s1,disabled:Disabled:neutral', cap='Instance roles') }}
+  {{ table('instance_roles', 'Instance roles', cap='Who holds them', hint='The role an account has on the whole instance. Service accounts are the accounts n8n creates for agents.') }}
+</div>
+<div class="grid">
+  {{ table('user_access', 'Access per user', cap='Roles and reach', page=15, cols='user,kind,instance_role,status,flags,sign_in,mfa,reach,admin_of,project_roles,workflows,credentials,api_keys', hint='Flags: disabled accounts that still hold an API key or a project membership, administrators without MFA. Passwords, MFA secrets and the identifier a sign-in provider uses are never read.') }}
+</div>
+<div class="grid">
+  {{ table('account_findings', 'Account findings', cap='Needs attention', page=10, empty='No account needs attention.', hint='One row per finding from the account, access and API key tables: the place to start an access review.') }}
+</div>
+<h3 class="section">Projects</h3>
+<div class="grid g12">
+  {{ chart('project_access', 'Members by project role', 'stacked', 'project', 'admins:Admins:s1,editors:Editors:s2,viewers:Viewers:s3,other:Other:neutral', top=12, cap='Team projects', click='/projects/{project_id}') }}
+  {{ table('project_access', 'Access per team project', cap='Project roles', page=10, cols='project,flags,members,admins,editors,viewers,other,disabled', empty='There is no team project.', hint='Flags: projects without an admin, with a single admin, or whose admins are all disabled.') }}
+</div>
+<div class="grid">
+  {{ table('project_members', 'Team project members', cap='Who has which project role', page=15, empty='No team project has members.') }}
+</div>
+<h3 class="section">Roles and scopes</h3>
+<div class="grid g12">
+  {{ chart('roles', 'Scopes granted per role', 'hbar', 'name', 'scopes:Scopes:s1', top=16, sort='scopes', cap='How much a role allows', controls='type|Applies to|:Everything,global:Instance,project:Projects,credential:Credentials,workflow:Workflows') }}
+  {{ table('roles', 'Roles', cap='Built in and custom', page=16, cols='name,role,type,kind,scopes,assigned,active,counted', controls='type|Applies to|:Everything,global:Instance,project:Projects,credential:Credentials,workflow:Workflows') }}
+</div>
+<div class="grid">
+  {{ table('role_scopes', 'Scopes per role', cap='Every permission', page=20, cols='name,type,resource,action,scope', hint='One row per permission. Use the filter box of the card to look up a role ("Project Editor") or a resource ("credential").', controls='role|Role|@ds:roles:role:name') }}
+</div>
+<h3 class="section">API keys</h3>
+<div class="grid">
+  {{ table('api_keys', 'API keys', cap='n8n public API', page=10, empty='No API key exists.', hint='Flags: keys of disabled accounts, keys never used, keys unused for 90+ days. The key itself is never read.') }}
+</div>
+{% endblock %}

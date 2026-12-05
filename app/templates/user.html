@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% set p = person_required %}
+{% set P = 'owner=' ~ p.id %}
+{% block heading %}{{ p.name }}{% endblock %}
+{% block sub %}n8n account · the projects this person can access and the workflows they own{% endblock %}
+{% block scope_filters %}{% endblock %}
+{% block content %}
+<section class="card facts-card">
+  <dl class="facts cols">
+    <div><dt>Status</dt><dd><span class="st {{ 'disabled' if p.disabled else 'active' }}">{{ 'Disabled' if p.disabled else 'Active' }}</span></dd></div>
+    <div><dt>Instance role</dt><dd>{{ p.role or '—' }}{% if p.kind != 'person' %} <span class="muted">· service account</span>{% endif %}</dd></div>
+    <div><dt>E-mail</dt><dd>{{ p.email or '—' }}</dd></div>
+    <div><dt>MFA</dt><dd>{{ 'On' if p.mfa else 'Off' }}</dd></div>
+    <div><dt>Last active</dt><dd>{{ p.last_active or 'Never signed in' }}</dd></div>
+    <div><dt>Created</dt><dd>{{ p.created or '—' }}</dd></div>
+    <div><dt>Projects</dt><dd>{{ p.projects }}</dd></div>
+    <div><dt>Own workflows</dt><dd>{{ p.workflows }} <span class="muted">· {{ p.active }} active</span></dd></div>
+  </dl>
+</section>
+<div class="grid">
+  {{ table('account_findings', 'Needs attention', cap='This account', params='user=' ~ p.id, page=10, cols='status,area,finding,detail', empty='Nothing needs attention on this account.', hint='What the account, access and API key tables flag for this account.') }}
+</div>
+<h3 class="section">Own workflows</h3>
+<div class="attn" data-widget="attention" data-src="attention" data-params="{{ P }}" aria-label="Needs attention in own workflows"></div>
+<div class="kpis" data-widget="kpis" data-src="kpis" data-spark="timeline" data-params="{{ P }}"></div>
+<div class="grid g12">
+  {{ table('project_members', 'Project access', cap='Memberships', params='user=' ~ p.id, page=10, cols='project,type,role', empty='This account is not a member of any project.') }}
+  {{ chart('timeline', 'Executions of own workflows', 'stacked', 'bucket', 'success:Successful:good,failed:Failed:critical,other:Other:neutral', params=P, cap='Runs per bucket', click='bucket', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid">
+  {{ table('api_keys', 'API keys', cap='n8n public API', params='user=' ~ p.id, page=5, cols='label,flags,scopes,scope_list,created,last_used,idle_days', empty='This account has no API key.', hint='The key itself is never read.') }}
+</div>
+<div class="grid">
+  {{ table('inventory', 'Own workflows', cap='In the personal space', params=P, page=10, cols='workflow,active,project,tags,total,failed,error_rate,p95_ms,last_run', empty='This person owns no workflows.', hint='n8n does not record who started an execution: the numbers below are the executions of the workflows this person owns.') }}
+  {{ table('executions', 'Executions of own workflows', cap='Newest first', params=P ~ '&size=15', cols='id,workflow,status,mode,started_at,duration_ms,queue_ms', controls='status|Status|@statuses;mode|Trigger|@modes') }}
+</div>
+{% endblock %}

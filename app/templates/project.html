@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% set p = project_required %}
+{% set P = 'project=' ~ p.id %}
+{% block heading %}{{ p.name }}{% endblock %}
+{% block sub %}{{ 'Personal space' if p.type == 'personal' else 'Team project' }} · workflows, members and executions of this project{% endblock %}
+{% block scope_filters %}{% endblock %}
+{% block content %}
+<section class="card facts-card">
+  <dl class="facts cols">
+    <div><dt>Type</dt><dd>{{ 'Personal' if p.type == 'personal' else 'Team' }}</dd></div>
+    {% if p.owner %}<div><dt>Owner</dt><dd>{% if p.owner_id %}<a href="{{ base }}/users/{{ p.owner_id }}" data-keep>{{ p.owner }}</a>{% else %}{{ p.owner }}{% endif %}</dd></div>{% endif %}
+    {% if p.members is not none %}<div><dt>Members</dt><dd>{{ p.members }}</dd></div>{% endif %}
+    <div><dt>Workflows</dt><dd>{{ p.workflows }} <span class="muted">· {{ p.active }} active</span></dd></div>
+    <div><dt>Project id</dt><dd class="mono">{{ p.id }}</dd></div>
+    {% if n8n_url %}<div><dt>n8n</dt><dd><a href="{{ n8n_url }}/projects/{{ p.id }}" rel="noopener noreferrer" target="_blank">Open in n8n {{ icon('external') }}</a></dd></div>{% endif %}
+  </dl>
+</section>
+<div class="attn" data-widget="attention" data-src="attention" data-params="{{ P }}" aria-label="Needs attention in this project"></div>
+<div class="kpis" data-widget="kpis" data-src="kpis" data-spark="timeline" data-params="{{ P }}"></div>
+<div class="grid g21">
+  {{ chart('timeline', 'Execution timeline', 'stacked', 'bucket', 'success:Successful:good,failed:Failed:critical,other:Other:neutral', params=P, cap='Runs per bucket', click='bucket', markers=True, controls='mode|Trigger|@modes') }}
+  {{ chart('workflow_stats', 'Busiest workflows', 'hbar', 'workflow', 'total:Executions:s1', params=P, top=8, cap='By runs', click='/workflows/{workflow_id}') }}
+</div>
+<div class="grid g21">
+  {{ table('inventory', 'Workflows', cap='In this project', params=P, page=10, cols='workflow,active,owner,folder,tags,total,failed,error_rate,p95_ms,last_run', empty='This project has no workflows.') }}
+  {{ table('project_members', 'Members', cap='Access', params=P, page=10, cols='user,role,instance_role,status,last_active', empty='No members are recorded for this project.') }}
+</div>
+<h3 class="section">Resources</h3>
+<div class="grid g2">
+  {{ table('credentials', 'Credentials', cap='Owned by or shared with this project', params=P, page=8, cols='name,type,flags,project,workflows,agents,updated', empty='This project has no credentials.') }}
+  {{ table('agents', 'Agents', cap='Runs in range', params=P, page=8, cols='name,state,workflows,credentials,runs,failed,tokens,cost,last_run', empty='This project has no agents.') }}
+</div>
+<div class="grid g2">
+  {{ table('data_tables', 'Data tables', cap='Definitions', params=P, page=8, cols='name,columns,column_types,updated', empty='This project has no data tables.') }}
+  {{ table('variables', 'Variables', cap='Names only · global ones apply here too', params=P, page=8, cols='key,type,scope,overrides_global', empty='No variable applies to this project.') }}
+</div>
+<div class="grid">
+  {{ table('error_groups', 'Error groups', cap='By fingerprint', params=P, cols='fingerprint,state,category,message,node_type,count,share,first_seen,last_seen', page=8, empty='No failures in this range.') }}
+  {{ table('executions', 'Executions', cap='Newest first', params=P ~ '&size=15', cols='id,workflow,owner,status,mode,started_at,duration_ms,queue_ms', controls='status|Status|@statuses;mode|Trigger|@modes') }}
+</div>
+{% endblock %}

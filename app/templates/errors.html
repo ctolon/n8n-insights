@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}{% if args.get('fp') %}Fingerprint <span class="mono">{{ args.get('fp') }}</span> · <a href="{{ path }}" data-keep>clear</a>{% else %}Failures grouped by what broke, not by the wording of the message{% endif %}{% endblock %}
+{% block content %}
+{% if args.get('fp') %}
+<div class="grid">{{ table('error_list', 'Failures in this group', params='fp=' ~ args.get('fp'), page=25) }}</div>
+{% else %}
+<div class="grid">
+  {{ chart('error_trend', 'Error groups over time', 'stacked', 'bucket', 'auto', cap='Largest groups', click='bucket:failed', hint='Whether a group is growing, fading or new. Groups marked “new” did not occur in the previous period of equal length.', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid g2">
+  {{ chart('error_categories', 'Failures by category', 'hbar', 'category', 'count:Failures:critical', cap='What kind of failure', controls='mode|Trigger|@modes') }}
+  {{ chart('error_node_types', 'Failures by node type', 'hbar', 'node_type', 'count:Failures:critical', top=10, cap='Where it broke', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid">
+  {{ table('error_groups', 'Error groups', cap='By fingerprint', page=15, hint='One row per distinct breakage: variable parts of the message (ids, URLs, numbers, dates) are normalised away. “New” means the group did not occur in the previous period of equal length.', controls='mode|Trigger|@modes') }}
+  {{ table('error_workflows', 'Failures by workflow', cap='Exact count', page=15, controls='mode|Trigger|@modes') }}
+  {{ table('error_nodes', 'Failing nodes', cap='Node · workflow', page=15) }}
+  {{ table('error_list', 'Recent failures', cap='Newest first', page=15, controls='mode|Trigger|@modes') }}
+</div>
+{% endif %}
+{% endblock %}

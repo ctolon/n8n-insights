@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ruff check:*)",
+      "Bash(bash devstack/t.sh:*)",
+      "Bash(bash devstack/v.sh:*)",
+      "Bash(python -m app.config:*)",
+      "Bash(python -m pytest:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./config/secrets.json)",
+      "Edit(./.env)",
+      "Edit(./config/secrets.json)",
+      "Write(./.env)",
+      "Write(./config/secrets.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|Bash",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_secrets.py\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_conventions.py\"" }]
+      }
+    ]
+  }
+}

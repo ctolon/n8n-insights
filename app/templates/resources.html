@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}What the instance holds besides workflows: credentials, data tables, variables and community packages{% endblock %}
+{% block content %}
+<div class="kpis" data-widget="kpis" data-src="resource_kpis"></div>
+<div class="grid g12">
+  {{ chart('resource_projects', 'Resources by project', 'stacked', 'project', 'workflows:Workflows:s1,credentials:Credentials:s2,data_tables:Data tables:s3,variables:Variables:s4,agents:Agents:neutral', top=10, cap='What each project holds', click='/projects/{project_id}') }}
+  {{ table('resource_projects', 'Resources by project', cap='Current state', page=10, cols='project,type,owner,members,workflows,active,credentials,shared_credentials,data_tables,variables,agents,folders') }}
+</div>
+<h3 class="section">Credentials</h3>
+<div class="grid g12">
+  {{ chart('credential_types', 'Credentials by type', 'stacked', 'type', 'used:In use:s1,unused:Not used:neutral', top=10, cap='By count') }}
+  {{ table('credentials', 'Credentials', cap='Ownership, sharing and use', page=10, cols='name,type,flags,project,owner,shared_with,workflows,active_workflows,agents,updated', hint='Flags: not used by any workflow or agent, no owning project, owned by a disabled account, available to everyone. Only names, types, dates and sharing are read; the contents of a credential (credentials_entity.data) are never queried.') }}
+</div>
+<h3 class="section">Data tables and variables</h3>
+<div class="grid g2">
+  {{ table('data_tables', 'Data tables', cap='Definitions', page=10, cols='name,project,columns,column_types,column_names,updated', empty='No data table is defined.') }}
+  {{ table('variables', 'Variables', cap='Names only', page=10, empty='No variable is defined.') }}
+</div>
+<h3 class="section">Community packages</h3>
+<div class="grid">
+  {{ table('community_packages', 'Community packages', cap='Installed node packages', page=10, cols='package,version,flags,nodes,workflows,active_workflows,node_types,installed', empty='No community package is installed and no workflow uses a community node.', hint='Lists installed packages, and community node types that workflows use although no installed package provides them.') }}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_w.html" import chart, table, icon %}
+{% block sub %}Execution health for the selected range, compared with the previous period of equal length{% endblock %}
+{% block content %}
+<div class="attn" data-widget="attention" data-src="attention" aria-label="Needs attention"></div>
+<div class="kpis" data-widget="kpis" data-src="kpis" data-spark="timeline"></div>
+<div class="grid g21">
+  {{ chart('timeline', 'Execution timeline', 'stacked', 'bucket', 'success:Successful:good,failed:Failed:critical,other:Other:neutral', cap='Runs per bucket', click='bucket', markers=True, controls='mode|Trigger|@modes') }}
+  {{ chart('by_mode', 'Trigger mix', 'hbar', 'mode', 'total:Executions:s1', cap='By runs', click='/executions?mode={mode}') }}
+</div>
+<div class="grid g2">
+  {{ chart('timeline', 'Error rate', 'line', 'bucket', 'error_rate:Error rate:critical', fmt='pct', cap='Failed / total', click='bucket', prev='prev_error_rate', markers=True, controls='mode|Trigger|@modes') }}
+  {{ chart('timeline', 'Execution duration', 'line', 'bucket', 'p50_ms:p50:s1,p95_ms:p95:s2', fmt='ms', cap='Percentiles', click='bucket', markers=True, controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid g3">
+  {{ chart('error_workflows', 'Top failing workflows', 'hbar', 'workflow', 'failed:Failures:critical', top=7, cap='By failures', click='/workflows/{workflow_id}', controls='mode|Trigger|@modes') }}
+  {{ chart('workflow_stats', 'Slowest workflows', 'hbar', 'workflow', 'p95_ms:p95 duration:s2', fmt='ms', top=7, sort='p95_ms', cap='By p95', click='/workflows/{workflow_id}', controls='mode|Trigger|@modes') }}
+  {{ chart('duration_hist', 'Duration distribution', 'stacked', 'bucket', 'ok:Not failed:s1,failed:Failed:critical', cap='Runs per band', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid g2">
+  <section class="card" data-widget="heatmap" data-src="heatmap" data-title="Activity by weekday and hour" data-cap="Runs" data-controls="status|Runs|:All runs,failed:Failed only,success:Successful only;mode|Trigger|@modes"><header></header></section>
+  {{ chart('by_status', 'By status', 'donut', 'status', 'total:Executions:s1', cap='Share of runs', palette='state', controls='mode|Trigger|@modes') }}
+</div>
+<div class="grid">
+  {{ table('by_mode', 'By trigger type', cap='Health per trigger', hint='A failing webhook and a failing schedule are different problems; a blended rate hides both.') }}
+  {{ table('broken_now', 'Workflows on a failure streak', cap='Needs attention', id='failing', empty='No workflow is on a failure streak.', hint='Workflows that have produced nothing but failures since their last successful run.') }}
+  {{ table('workflow_stats', 'Busiest workflows', cap='By runs', cols='workflow,active,total,failed,error_rate,p50_ms,p95_ms,last_run,last_failure', page=10, controls='mode|Trigger|@modes') }}
+  {{ table('live', 'Open executions right now', cap='Running · queued · waiting', id='live', empty='No open executions.', page=10, hint='Independent of the selected time range.') }}
+</div>
+{% endblock %}
